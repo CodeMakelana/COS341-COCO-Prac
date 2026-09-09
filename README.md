@@ -4,7 +4,11 @@ This is the start of our project.
 
 > PS, this is just me saying what I think :) I do stand to be corrected, so if you see something that is wrong, please let me know. I will try to fix it.
 
-See [grammar.md](./grammar.md) for the full LL(1) compatible grammar spec.
+See [grammar.md](./grammar.md) for the grammar spec.
+---
+
+See [LL(1) grammar.md](./LL%281%29%20grammar.md) for the LL(1) grammar that the parser actually uses.
+---
 
 ## Explanation of the grammar (what I see)
 
