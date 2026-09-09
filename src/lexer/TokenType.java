@@ -13,7 +13,7 @@ public enum TokenType {
 
     // keywords
     VOID,
-    NUM_KW, //num keyword. Basically we created our own type and called it num
+    NUM_KW,
     PRINT,
     NOP,
     COMMENT,
