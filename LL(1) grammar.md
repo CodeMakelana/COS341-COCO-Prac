@@ -174,7 +174,7 @@ is a coincidence, not a check, so don't read anything into it.
 
 The one number that genuinely changes is nullable: `TERM_TAIL` joins `V_DECL`,
 `F_DECL`, `ALGO` and `INPUT`. That single new `ε` production is where all of the
-risk in this transformation sits, which is why step 5 checks it specifically.
+risk in this transformation sits.
 
 ---
 
@@ -256,41 +256,3 @@ TERM         lookahead #g     -> 46   UDN TERM_TAIL
 on the current token.
 
 ---
-
-## 8. What step 5 must verify
-
-Step 4 creates exactly two new proof obligations. Everything else is inherited.
-
-**Obligation 1, `INSTR_TAIL` is deterministic.**
-
-```text
-FIRST(= TERM)     = { = }
-FIRST(( INPUT ))  = { ( }
-```
-
-Disjoint, and `INSTR_TAIL` is not nullable, so no FOLLOW check is needed.
-
-**Obligation 2, `TERM_TAIL` is deterministic.** Because rule 47 is nullable, the
-rule is FIRST of the non-empty alternative must not meet FOLLOW of the
-non-terminal:
-
-```text
-FIRST(( INPUT ))     = { ( }
-FOLLOW(TERM_TAIL)    = FOLLOW(TERM)
-```
-
-so the whole transformation hinges on `(` not being in FOLLOW(TERM). Step 2
-established that it is not, because every parenthesised construct in SPL is
-introduced by a keyword and never by a bare `(`.
-
-**Why the other FOLLOW sets are unaffected.** The two places where a removed
-rule contributed to a FOLLOW set are both replaced by an equivalent:
-
-| Old contribution | New contribution | Same result |
-| --- | --- | --- |
-| rule 22 put `TERM` at the end of `ASSIGN`, giving FOLLOW(ASSIGN) = `;` | rule 44 puts `TERM` at the end of `INSTR_TAIL`, giving FOLLOW(INSTR_TAIL) = FOLLOW(INSTR) = `;` | yes, `;` |
-| rule 19 put `INPUT` before `)` | rules 45 and 48 both put `INPUT` before `)` | yes, `)` |
-
-So step 5 only has to recompute the rows for `INSTR`, `INSTR_TAIL`, `TERM` and
-`TERM_TAIL`. The other twelve rows should come out identical to `ll1-table.md`,
-and if any of them changes, something in step 4 was applied too broadly.
