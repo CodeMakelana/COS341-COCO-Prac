@@ -6,6 +6,7 @@ import java.util.List;
 import lexer.Lexer;
 import lexer.LexerException;
 import lexer.Token;
+import parser.Parser;
 
 public class Main {
 
@@ -18,8 +19,14 @@ public class Main {
             for (Token token : tokens) {
                 System.out.printf("[%3d] %-10s %s%n", token.position(), token.type(), token.lexeme());
             }
+
+            Parser parser=new Parser();
+            parser.recognize(tokens);
+
         } catch (LexerException e) {
             System.out.println(e.getMessage());
+        } catch(Parser.SyntaxError e){
+            System.err.println(e.getMessage());
         }
     }
 }
