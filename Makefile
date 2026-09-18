@@ -3,7 +3,7 @@ FILE ?= samples/valid-basic.txt
 .PHONY: build run test clean
 
 build:
-	javac -d out src/lexer/*.java src/Main.java
+	javac -d out src/lexer/*.java src/parser/*.java src/Main.java
 
 run: build
 	java -cp out Main $(FILE)

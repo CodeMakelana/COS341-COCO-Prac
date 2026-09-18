@@ -1,0 +1,74 @@
+package parser;
+
+import lexer.Lexer;
+import lexer.LexerException;
+import lexer.Token;
+import lexer.TokenType;
+
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+
+public class Parser {
+
+    public static class SyntaxError extends RuntimeException {
+        public SyntaxError(String message) {
+            super(message);
+        }
+    }
+
+    private final Map<Nonterminal, Map<TokenType, Production>> table;
+
+    public Parser() {
+        this.table = ParseTable.buildOrThrow(); //throws if the grammar isn't actually LL(1)
+    }
+
+    /** Returns normally if tokens form a valid SPL_PROG; throws SyntaxError otherwise. */
+    public void recognize(List<Token> tokens) {
+        Deque<Object> stack = new ArrayDeque<>();
+        stack.push(Nonterminal.SPL_PROG);
+
+        int pos = 0;
+        while (!stack.isEmpty()) {
+            Object top = stack.pop();
+
+            if (top instanceof TokenType expected) {
+                if (pos >= tokens.size()) {
+                    throw new SyntaxError("Syntax error: input ended early, expected " + expected);
+                }
+                Token actual = tokens.get(pos);
+                if (actual.type() != expected) {
+                    throw new SyntaxError("Syntax error at token #" + actual.position()
+                            + ": expected " + expected + " but found " + actual.type()
+                            + " ('" + actual.lexeme() + "')");
+                }
+                pos++; 
+                continue;
+            }
+
+            Nonterminal nt = (Nonterminal) top;
+            if (pos >= tokens.size()) {
+                throw new SyntaxError("Syntax error: input ended early while parsing " + nt);
+            }
+            Token actual = tokens.get(pos);
+            Production prod = table.get(nt).get(actual.type());
+            if (prod == null) {
+                throw new SyntaxError("Syntax error at token #" + actual.position()
+                        + ": unexpected " + actual.type() + " ('" + actual.lexeme()
+                        + "') while parsing " + nt + ". Expected one of: " + table.get(nt).keySet());
+            }
+            List<Object> rhs = prod.rhs();
+            for (int i = rhs.size() - 1; i >= 0; i--) {
+                stack.push(rhs.get(i));
+            }
+        }
+
+        if (pos != tokens.size()) {
+            Token leftover = tokens.get(pos);
+            throw new SyntaxError("Syntax error: unexpected extra input starting at token #"
+                    + leftover.position() + " ('" + leftover.lexeme() + "')");
+        }
+    }
+}
