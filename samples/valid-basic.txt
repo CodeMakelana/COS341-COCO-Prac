@@ -1,5 +1,7 @@
 #total #count :
 num #calculate ( #x ) {
+    #result :
+    :
     #result = add ( #x 10 ) ;
     print "the-result-is:" ;
     if eq ( #result 0 ) then {
@@ -11,6 +13,7 @@ num #calculate ( #x ) {
         #result = sub ( #result 1 ) ;
     } ;
     return ( #result )
-} :
+}
+:
 #total = #calculate ( 5 ) ;
 print ( #total ) ;

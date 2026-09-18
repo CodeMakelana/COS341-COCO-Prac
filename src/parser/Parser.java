@@ -11,6 +11,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 
+import tree.Node;
 public class Parser {
 
     public static class SyntaxError extends RuntimeException {
@@ -26,13 +27,15 @@ public class Parser {
     }
 
     /** Returns normally if tokens form a valid SPL_PROG; throws SyntaxError otherwise. */
-    public void recognize(List<Token> tokens) {
-        Deque<Object> stack = new ArrayDeque<>();
-        stack.push(Nonterminal.SPL_PROG);
+    public Node recognize(List<Token> tokens) {
+        Deque<StackEntry> stack = new ArrayDeque<>();
+        stack.push(new StackEntry(Nonterminal.SPL_PROG, null));
 
         int pos = 0;
         while (!stack.isEmpty()) {
-            Object top = stack.pop();
+            StackEntry entry = stack.pop();
+            Object top = entry.symbol();
+            Node parent = entry.parent();
 
             if (top instanceof TokenType expected) {
                 if (pos >= tokens.size()) {
@@ -44,7 +47,11 @@ public class Parser {
                             + ": expected " + expected + " but found " + actual.type()
                             + " ('" + actual.lexeme() + "')");
                 }
-                pos++; 
+                pos++;
+                Node leaf = new Node(nextId++, actual.lexeme(), parent);
+                if(parent != null){
+                    parent.addChild(leaf);
+                }
                 continue;
             }
 
@@ -59,9 +66,17 @@ public class Parser {
                         + ": unexpected " + actual.type() + " ('" + actual.lexeme()
                         + "') while parsing " + nt + ". Expected one of: " + table.get(nt).keySet());
             }
+
+            Node current = new Node(nextId++, nt.name(), parent);
+            if(parent != null){
+                parent.addChild(current);
+            }else{
+                root = current;
+            }
+            
             List<Object> rhs = prod.rhs();
             for (int i = rhs.size() - 1; i >= 0; i--) {
-                stack.push(rhs.get(i));
+                stack.push(new StackEntry(rhs.get(i), current));
             }
         }
 
@@ -70,5 +85,13 @@ public class Parser {
             throw new SyntaxError("Syntax error: unexpected extra input starting at token #"
                     + leftover.position() + " ('" + leftover.lexeme() + "')");
         }
+        return root;
     }
+
+    //Nomzi
+    private record StackEntry(Object symbol, Node parent){}
+    private int nextId = 0;
+    Node root = null;
 }
+
+   
