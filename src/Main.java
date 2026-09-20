@@ -8,6 +8,7 @@ import lexer.LexerException;
 import lexer.Token;
 import parser.Parser;
 import tree.Node;
+import tree.TreeRewriter;
 import tree.TreeWriter;
 
 public class Main {
@@ -22,15 +23,16 @@ public class Main {
                 System.out.printf("[%3d] %-10s %s%n", token.position(), token.type(), token.lexeme());
             }
 
-            Parser parser=new Parser();
+            Parser parser = new Parser();
             Node root = parser.recognize(tokens);
 
+            root = TreeRewriter.rewrite(root);  
             new TreeWriter().writeXML(root, Path.of("tree.xml"));
             System.out.println("Wrote a tree");
 
         } catch (LexerException e) {
             System.out.println(e.getMessage());
-        } catch(Parser.SyntaxError e){
+        } catch (Parser.SyntaxError e) {
             System.err.println(e.getMessage());
         }
     }
