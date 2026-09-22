@@ -7,6 +7,8 @@ import lexer.Lexer;
 import lexer.LexerException;
 import lexer.Token;
 import parser.Parser;
+import tree.Node;
+import tree.TreeWriter;
 
 public class Main {
 
@@ -21,7 +23,10 @@ public class Main {
             }
 
             Parser parser=new Parser();
-            parser.recognize(tokens);
+            Node root = parser.recognize(tokens);
+
+            new TreeWriter().writeXML(root, Path.of("tree.xml"));
+            System.out.println("Wrote a tree");
 
         } catch (LexerException e) {
             System.out.println(e.getMessage());
