@@ -1,0 +1,3 @@
+# launchers must keep their native line endings or they break on the other OS
+*.sh  text eol=lf
+*.bat text eol=crlf

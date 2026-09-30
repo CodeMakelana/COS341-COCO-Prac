@@ -17,7 +17,6 @@ public class Lexer {
             rule(TokenType.SEMI, ";"),
             rule(TokenType.ASSIGN, "="),
             rule(TokenType.COLON, ":"),
-            rule(TokenType.EOF, "\\$"),
 
             rule(TokenType.VOID, "void"),
             rule(TokenType.NUM_KW, "num"),
@@ -53,36 +52,33 @@ public class Lexer {
     }
 
     public List<Token> tokenize(String source) {
-        String normalized = normalize(source);
-        String[] chunks = normalized.split(" ");
+        String[] lines = source.split("\r\n|\r|\n", -1);
 
         List<Token> tokens = new ArrayList<>();
         int position = 0;
-        for (String chunk : chunks) {
-            if (chunk.isEmpty()) {
-                continue;
+        for (int i = 0; i < lines.length; i++) {
+            for (String chunk : lines[i].split(" ")) {
+                if (chunk.isEmpty()) {
+                    continue;
+                }
+                tokens.add(matchChunk(chunk, position, i + 1));
+                position++;
             }
-            tokens.add(matchChunk(chunk, position));
-            position++;
         }
+
+        //The "$" of rule 0 (SPL_PROG -> P $) is a meta symbol, never part of the
+        //source, so the end-of-file token is added here instead of being read.
+        int lastLine = tokens.isEmpty() ? 1 : tokens.get(tokens.size() - 1).line();
+        tokens.add(new Token(TokenType.EOF, "$", position, lastLine));
         return tokens;
     }
 
-    //A trailing "$" marks end-of-file per grammar rule 0 (SPL_PROG -> P $).
-    private String normalize(String source) {
-        String withoutNewlines = source.replace("\r\n", " ")
-                .replace('\r', ' ')
-                .replace('\n', ' ');
-        String collapsed = withoutNewlines.trim().replaceAll(" +", " ");
-        return collapsed.isEmpty() ? "$" : collapsed + " $";
-    }
-
-    private Token matchChunk(String chunk, int position) {
+    private Token matchChunk(String chunk, int position, int line) {
         for (TokenRule rule : RULES) {
             if (rule.pattern().matcher(chunk).matches()) {
-                return new Token(rule.type(), chunk, position);
+                return new Token(rule.type(), chunk, position, line);
             }
         }
-        throw new LexerException(chunk, position);
+        throw new LexerException(chunk, position, line);
     }
 }

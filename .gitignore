@@ -1,2 +1,8 @@
 *Notes/*
 out/
+out-test/
+dist/
+out-pkg/
+fuzz-failures/
+/SPL.txt
+/SPL-bad.txt

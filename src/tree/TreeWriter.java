@@ -13,6 +13,10 @@ public class TreeWriter{
         xmlBuilder.append("</tree>");
         Files.writeString(file, xmlBuilder.toString());
     }
+    
+    private boolean isTerminal(Node node){
+        return !node.getLabel().matches("[A-Z_]+");
+    }
 
     private void buildXML(Node node, StringBuilder builder){
         builder.append("<node>");
@@ -23,12 +27,13 @@ public class TreeWriter{
             builder.append("<parent>").append(node.getParent().getId()).append("</parent>");
         }
 
-        builder.append("<children>");
-        for(Node child : node.getChildren()){
-            builder.append("<child>").append(child.getId()).append("</child>");
+        if(!isTerminal(node)){
+            builder.append("<children>");
+            for(Node child : node.getChildren()){
+                builder.append("<child>").append(child.getId()).append("</child>");
+            }
+            builder.append("</children>");
         }
-
-        builder.append("</children>");
         builder.append("</node>");
 
         for(Node child : node.getChildren()){
