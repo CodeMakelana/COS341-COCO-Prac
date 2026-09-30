@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPL Front End – User Manual</title>
+<style>
+  @page { size: A4; margin: 13mm 16mm; }
+  :root { --ink: #1a1a1a; --muted: #555; --rule: #c9c9c9; --code-bg: #f3f3f3; --accent: #1f4e79; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: var(--ink); background: #fff; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 2pt; color: var(--accent); }
+  .subtitle { font-size: 11pt; color: var(--muted); margin: 0 0 10pt; }
+  h2 { font-size: 11.5pt; color: var(--accent); margin: 10pt 0 4pt; padding-bottom: 2pt; border-bottom: 1px solid var(--rule); break-after: avoid; }
+  p { margin: 3pt 0 5pt; }
+  ul, ol { margin: 3pt 0 5pt; padding-left: 18pt; }
+  li { margin: 1.5pt 0; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: var(--code-bg); padding: 0 2pt; border-radius: 2pt; white-space: nowrap; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; line-height: 1.3; background: var(--code-bg); border-left: 3px solid var(--accent); padding: 5pt 7pt; margin: 4pt 0 7pt; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 6pt; }
+  th, td { border: 1px solid var(--rule); padding: 3pt 6pt; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  .members td { padding: 2pt 6pt; }
+  .note { color: var(--muted); font-size: 9pt; }
+  .two { display: grid; grid-template-columns: 52mm 1fr; gap: 8pt; }
+  .two pre { font-size: 8.2pt; margin: 0; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>SPL Front End: User Manual</h1>
+<p class="subtitle">COS341 Project Phase 1 (Lexer + LL(1) Parser) &nbsp;·&nbsp; Group NN &nbsp;·&nbsp; file <code>group-NN.jar</code></p>
+
+<h2>1. Group members</h2>
+<table class="members">
+  <tr><th style="width:60%">Full name</th><th>Student number</th></tr>
+  <tr><td>[Full name]</td><td>[Student number]</td></tr>
+  <tr><td>[Full name]</td><td>[Student number]</td></tr>
+  <tr><td>[Full name]</td><td>[Student number]</td></tr>
+  <tr><td>[Full name]</td><td>[Student number]</td></tr>
+  <tr><td>[Full name]</td><td>[Student number]</td></tr>
+</table>
+
+<h2>2. Requirements</h2>
+<p><b>Java 17 or newer</b> on any operating system (Windows, Linux, macOS). To check, open a terminal and run
+<code>java -version</code>. The first line must show version 17 or higher.</p>
+
+<h2>3. How to run</h2>
+<ol>
+  <li>Put the test file, named <code>SPL.txt</code>, in the same folder as <code>group-NN.jar</code>.</li>
+  <li>Open a terminal (Command Prompt, PowerShell or Terminal) <b>in that folder</b>.</li>
+  <li>Run:
+    <pre>java -jar group-NN.jar</pre>
+  </li>
+</ol>
+<p>To parse a file with a different name or in another folder, give it as an argument:</p>
+<pre>java -jar group-NN.jar case3.txt
+java -jar group-NN.jar C:\tests\case3.txt</pre>
+<p><b>For several test cases:</b> replace <code>SPL.txt</code> with the next test file and run the same command again, or pass each file by name.
+Every run first deletes any old <code>tree.xml</code>, so if a <code>tree.xml</code> is in the folder, it was produced by the most recent run.</p>
+<p class="note">Please run it from a terminal. Double-clicking the jar opens no console window, so the messages cannot be seen.
+The program writes <code>tree.xml</code> into the folder the terminal is in, and prints its full path.</p>
+
+<h2>4. Output for a valid SPL program</h2>
+<p>The program prints one line and writes the syntax tree to <code>tree.xml</code>:</p>
+<pre>No syntax errors. The syntax tree was written to &lt;your folder&gt;\tree.xml</pre>
+<p>Open <code>tree.xml</code> in a web browser. Every node of the syntax tree is one <code>&lt;node&gt;</code> element containing:</p>
+<table>
+  <tr><th style="width:24%">Node kind</th><th>Fields</th></tr>
+  <tr><td>Root</td><td><code>&lt;id&gt;</code>, <code>&lt;contents&gt;</code> = the start symbol <code>SPL_PROG</code>, and <code>&lt;children&gt;</code> (a list of <code>&lt;child&gt;</code> IDs). The root has no parent.</td></tr>
+  <tr><td>Inner node</td><td><code>&lt;id&gt;</code>, <code>&lt;contents&gt;</code> = a non-terminal of the SPL grammar, <code>&lt;parent&gt;</code> (ID), <code>&lt;children&gt;</code>. A non-terminal that derived ε has an empty <code>&lt;children&gt;</code> list.</td></tr>
+  <tr><td>Leaf</td><td><code>&lt;id&gt;</code>, <code>&lt;contents&gt;</code> = the token as it appears in the input (e.g. <code>#a</code>, <code>42</code>, <code>"hi"</code>, <code>while</code>), <code>&lt;parent&gt;</code>.</td></tr>
+</table>
+<p>Every ID is unique in the whole tree. Non-terminal names are those of the SPL grammar in the specification, including
+<code>ASSIGN</code> and <code>CALL</code>. The parser left-factors the grammar internally to make it LL(1), but these nodes are restored in the tree.
+The <code>$</code> end-of-file marker is not part of the input, so it does not appear in the tree.</p>
+
+<div class="keep">
+<p>Example input:</p>
+<div class="two">
+<pre>#a #b :
+num #double ( #x ) {
+    : :
+    return ( mul ( #x 2 ) )
+}
+:
+#a = #double ( 21 ) ;
+if larger ( #a 40 ) then {
+    print "big" ;
+} else {
+    nop ;
+} ;
+print ( #a ) ;</pre>
+<pre>&lt;node&gt;&lt;id&gt;0&lt;/id&gt;&lt;contents&gt;SPL_PROG&lt;/contents&gt;
+  &lt;children&gt;&lt;child&gt;1&lt;/child&gt;&lt;/children&gt;&lt;/node&gt;
+&lt;node&gt;&lt;id&gt;1&lt;/id&gt;&lt;contents&gt;P&lt;/contents&gt;&lt;parent&gt;0&lt;/parent&gt;
+  &lt;children&gt;&lt;child&gt;2&lt;/child&gt;&lt;child&gt;7&lt;/child&gt;&lt;child&gt;8&lt;/child&gt;
+            &lt;child&gt;37&lt;/child&gt;&lt;child&gt;38&lt;/child&gt;&lt;/children&gt;&lt;/node&gt;
+&lt;node&gt;&lt;id&gt;2&lt;/id&gt;&lt;contents&gt;V_DECL&lt;/contents&gt;&lt;parent&gt;1&lt;/parent&gt;
+  &lt;children&gt;&lt;child&gt;3&lt;/child&gt;&lt;child&gt;4&lt;/child&gt;&lt;/children&gt;&lt;/node&gt;
+&lt;node&gt;&lt;id&gt;3&lt;/id&gt;&lt;contents&gt;#a&lt;/contents&gt;&lt;parent&gt;2&lt;/parent&gt;&lt;/node&gt;
+...
+&lt;node&gt;&lt;id&gt;40&lt;/id&gt;&lt;contents&gt;ASSIGN&lt;/contents&gt;&lt;parent&gt;39&lt;/parent&gt;
+  &lt;children&gt;&lt;child&gt;41&lt;/child&gt;&lt;child&gt;42&lt;/child&gt;&lt;child&gt;43&lt;/child&gt;
+  &lt;/children&gt;&lt;/node&gt;</pre>
+</div>
+<p class="note">Right: the first nodes of the <code>tree.xml</code> produced for the example (94 nodes in total; line breaks added here for reading).</p>
+</div>
+
+<h2>5. Output for an invalid SPL program</h2>
+<p>The program prints an error message and writes <b>no</b> <code>tree.xml</code>. The message gives the line number,
+the offending token, what was expected instead, and a hint on how to fix it. Two examples, both based on the example program above:</p>
+<div class="keep">
+<p><b>Bad token</b>: line 7 changed to <code>#Total = #double ( 21 ) ;</code> (names must be lowercase):</p>
+<pre>Syntax error on line 7: unrecognised token '#Total'.
+  Expected a keyword, a symbol, a NUM, a STRING, or a USER-DEFINED-NAME.
+  Hint: SPL uses lowercase letters only, for keywords, names and strings.
+No tree.xml was written.</pre>
+</div>
+<div class="keep">
+<p><b>Grammar error</b>: the <code>;</code> at the end of line 7 removed:</p>
+<pre>Syntax error on line 8 near 'if':
+  expected ';' but found 'if'.
+  Hint: every instruction must be followed by ';'. Did you forget ';' after the previous instruction?
+No tree.xml was written.</pre>
+</div>
+
+<h2>6. Notes on the input file</h2>
+<ul>
+  <li>Plain ASCII text, as in the specification. Every token must be followed by a blank: a space or a new line.</li>
+  <li><b>No <code>$</code> at the end.</b> The end of the file is detected automatically. A <code>$</code> in the file is reported as an error.</li>
+  <li>The front end checks syntax only. A program that is syntactically correct but makes no sense (e.g. uses an undeclared variable) still produces a tree.</li>
+</ul>
+
+<h2>7. Troubleshooting</h2>
+<table>
+  <tr><th style="width:42%">Message</th><th>What to do</th></tr>
+  <tr><td><code>'java' is not recognized…</code><br><code>java: command not found</code></td><td>Java is not installed or not on the PATH. Install Java 17 or newer (e.g. Eclipse Temurin from adoptium.net).</td></tr>
+  <tr><td><code>UnsupportedClassVersionError</code></td><td>The installed Java is older than 17. Install Java 17 or newer.</td></tr>
+  <tr><td><code>Could not find the input file</code></td><td>There is no <code>SPL.txt</code> in the folder the terminal is in. Check the file name and folder, or pass the file as an argument.</td></tr>
+</table>
+
+</body>
+</html>

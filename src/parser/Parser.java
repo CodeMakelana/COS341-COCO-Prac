@@ -15,8 +15,16 @@ import tree.Node;
 public class Parser {
 
     public static class SyntaxError extends RuntimeException {
-        public SyntaxError(String message) {
+        private final Token token;
+
+        public SyntaxError(String message, Token token) {
             super(message);
+            this.token = token;
+        }
+
+        /** the token at which the error was detected */
+        public Token token() {
+            return token;
         }
     }
 
@@ -39,15 +47,20 @@ public class Parser {
 
             if (top instanceof TokenType expected) {
                 if (pos >= tokens.size()) {
-                    throw new SyntaxError("Syntax error: input ended early, expected " + expected);
+                    throw error(tokens.get(tokens.size() - 1), "expected " + expected.display()
+                            + " but the input ended.", ErrorHints.forExpected(expected, contextOf(parent)));
                 }
                 Token actual = tokens.get(pos);
                 if (actual.type() != expected) {
-                    throw new SyntaxError("Syntax error at token #" + actual.position()
-                            + ": expected " + expected + " but found " + actual.type()
-                            + " ('" + actual.lexeme() + "')");
+                    throw error(actual, "expected " + expected.display() + " but " + found(actual) + ".",
+                            ErrorHints.forExpected(expected, contextOf(parent)));
                 }
                 pos++;
+                //the $ of rule 0 is a meta symbol that was never "eaten" from SPL.txt,
+                //so it gets no leaf in the tree
+                if (expected == TokenType.EOF) {
+                    continue;
+                }
                 Node leaf = new Node(nextId++, actual.lexeme(), parent);
                 if(parent != null){
                     parent.addChild(leaf);
@@ -57,14 +70,21 @@ public class Parser {
 
             Nonterminal nt = (Nonterminal) top;
             if (pos >= tokens.size()) {
-                throw new SyntaxError("Syntax error: input ended early while parsing " + nt);
+                throw error(tokens.get(tokens.size() - 1), "the input ended while reading "
+                        + ErrorHints.describe(nt) + ".", ErrorHints.forNonterminal(nt));
             }
             Token actual = tokens.get(pos);
             Production prod = table.get(nt).get(actual.type());
             if (prod == null) {
-                throw new SyntaxError("Syntax error at token #" + actual.position()
-                        + ": unexpected " + actual.type() + " ('" + actual.lexeme()
-                        + "') while parsing " + nt + ". Expected one of: " + table.get(nt).keySet());
+                StringBuilder options = new StringBuilder();
+                for (TokenType t : table.get(nt).keySet()) {
+                    options.append(options.length() == 0 ? "" : ", ").append(t.display());
+                }
+                throw error(actual, "unexpected " + (actual.type() == TokenType.EOF
+                                ? "end of the file" : "'" + actual.lexeme() + "'")
+                                + " while reading " + ErrorHints.describe(nt) + ".\n"
+                                + "  Expected one of: " + options + ".",
+                        ErrorHints.forNonterminal(nt));
             }
 
             Node current = new Node(nextId++, nt.name(), parent);
@@ -82,10 +102,25 @@ public class Parser {
 
         if (pos != tokens.size()) {
             Token leftover = tokens.get(pos);
-            throw new SyntaxError("Syntax error: unexpected extra input starting at token #"
-                    + leftover.position() + " ('" + leftover.lexeme() + "')");
+            throw error(leftover, "unexpected extra input '" + leftover.lexeme() + "'.",
+                    ErrorHints.forExpected(TokenType.EOF, Nonterminal.SPL_PROG));
         }
         return root;
+    }
+
+    private static SyntaxError error(Token at, String problem, String hint) {
+        String where = at.type() == TokenType.EOF
+                ? "at the end of the file (line " + at.line() + ")"
+                : "on line " + at.line() + " near '" + at.lexeme() + "'";
+        return new SyntaxError("Syntax error " + where + ":\n  " + problem + "\n  Hint: " + hint, at);
+    }
+
+    private static String found(Token t) {
+        return t.type() == TokenType.EOF ? "reached the end of the file" : "found '" + t.lexeme() + "'";
+    }
+
+    private static Nonterminal contextOf(Node parent) {
+        return parent == null ? Nonterminal.SPL_PROG : Nonterminal.valueOf(parent.getLabel());
     }
 
     //Nomzi

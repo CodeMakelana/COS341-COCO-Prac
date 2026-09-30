@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -13,27 +14,44 @@ import tree.TreeWriter;
 
 public class Main {
 
-    public static void main(String[] args) throws IOException {
-        String filePath = args.length > 0 ? args[0] : "samples/valid-basic.txt";
-        String source = Files.readString(Path.of(filePath));
+    public static void main(String[] args) {
+        Path input = Path.of(args.length > 0 ? args[0] : "SPL.txt");
+        Path output = Path.of("tree.xml");
+
+        //remove the previous run's tree first, so an error never leaves an old tree behind
+        try {
+            Files.deleteIfExists(output);
+        } catch (IOException e) {
+            System.out.println("Could not remove the old " + output.toAbsolutePath() + ": " + e.getMessage());
+            System.exit(1);
+        }
+
+        String source;
+        try {
+            source = Files.readString(input);
+        } catch (NoSuchFileException e) {
+            System.out.println("Could not find the input file " + input.toAbsolutePath() + ".\n"
+                    + "Put SPL.txt in this folder, or give the file to parse: java -jar <jar file> <file>");
+            System.exit(1);
+            return;
+        } catch (IOException e) {
+            System.out.println("Could not read " + input.toAbsolutePath() + ": " + e);
+            System.exit(1);
+            return;
+        }
 
         try {
             List<Token> tokens = new Lexer().tokenize(source);
-            for (Token token : tokens) {
-                System.out.printf("[%3d] %-10s %s%n", token.position(), token.type(), token.lexeme());
-            }
-
-            Parser parser = new Parser();
-            Node root = parser.recognize(tokens);
-
-            root = TreeRewriter.rewrite(root);  
-            new TreeWriter().writeXML(root, Path.of("tree.xml"));
-            System.out.println("Wrote a tree");
-
-        } catch (LexerException e) {
+            Node root = TreeRewriter.rewrite(new Parser().recognize(tokens));
+            new TreeWriter().writeXML(root, output);
+            System.out.println("No syntax errors. The syntax tree was written to " + output.toAbsolutePath());
+        } catch (LexerException | Parser.SyntaxError e) {
             System.out.println(e.getMessage());
-        } catch (Parser.SyntaxError e) {
-            System.err.println(e.getMessage());
+            System.out.println("No tree.xml was written.");
+            System.exit(1);
+        } catch (IOException e) {
+            System.out.println("Could not write " + output.toAbsolutePath() + ": " + e.getMessage());
+            System.exit(1);
         }
     }
 }
