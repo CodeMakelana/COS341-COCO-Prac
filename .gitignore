@@ -6,3 +6,5 @@ out-pkg/
 fuzz-failures/
 /SPL.txt
 /SPL-bad.txt
+spec/
+Test cases without newline/

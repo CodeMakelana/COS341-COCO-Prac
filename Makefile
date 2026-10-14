@@ -12,10 +12,10 @@ else
 endif
 TEST_CP := "out$(SEP)out-test"
 
-.PHONY: build run test test-build gen mutate fuzz jar exe clean
+.PHONY: build run test semtest test-build gen mutate fuzz jar exe clean
 
 build:
-	javac --release 17 -d out src/lexer/*.java src/parser/*.java src/tree/*.java src/Main.java
+	javac --release 17 -d out src/lexer/*.java src/parser/*.java src/tree/*.java src/semantic/*.java src/Main.java
 
 run: build
 	java -cp out Main $(FILE)
@@ -26,6 +26,11 @@ test: build
 	@echo "" >> lexer-test-output.txt
 	@echo "=== invalid-bad-token.txt ===" >> lexer-test-output.txt
 	java -cp out Main samples/invalid-bad-token.txt >> lexer-test-output.txt
+
+# ---- project 2a: scope analysis. *_accept* must pass, every other file must get a semantic error ----
+
+semtest: build
+	@fail=0; for f in samples/semantic/*.txt; do 	    out=$$(java -cp out Main "$$f"); code=$$?; 	    case "$$f" in 	        *_accept*) [ $$code -eq 0 ] && ok=1 || ok=0 ;; 	        *) [ $$code -ne 0 ] && echo "$$out" | grep -q "Semantic error" && ok=1 || ok=0 ;; 	    esac; 	    if [ $$ok -eq 1 ]; then echo "PASS $$f"; else echo "FAIL $$f"; echo "$$out"; fail=1; fi; 	done; exit $$fail
 
 # ---- announcement #23 test tools (test/spltest, not part of the submission) ----
 

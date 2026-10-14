@@ -2,6 +2,10 @@
 
 - `make run FILE=samples/invalid-bad-token.txt`
 
+## Testing scope analysis (project 2a)
+
+`make semtest` runs every file in `samples/semantic/`. Files with `_accept` in the name must pass; every other file must be rejected with a `Semantic error`. On success the program also writes `symbol-table.txt` next to `tree.xml`.
+
 ## Testing the front end (announcement #23)
 
 The test tools live in `test/spltest/` and are not part of the submitted executable.
@@ -28,7 +32,7 @@ Upload the **whole** `dist/SPLFrontend` folder (zipped): the exe needs `app/` an
 
 ```powershell
 # compile (Java 17 class files, so older Java installs can run them)
-javac --release 17 -d out src/lexer/*.java src/parser/*.java src/tree/*.java src/Main.java
+javac --release 17 -d out src/lexer/*.java src/parser/*.java src/tree/*.java src/semantic/*.java src/Main.java
 javac --release 17 -cp out -d out-test test/spltest/*.java
 
 # test tools  (on Linux/macOS the classpath separator is ':' instead of ';')
