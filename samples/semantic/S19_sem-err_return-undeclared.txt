@@ -1,0 +1,8 @@
+:
+num #f ( #a ) {
+    :
+    :
+    return ( #b )
+}
+:
+print ( #f ( 1 ) ) ;

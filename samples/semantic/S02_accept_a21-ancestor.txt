@@ -1,0 +1,28 @@
+:
+void #f ( ) {
+    :
+    void #g ( ) {
+        #x :
+        void #j ( ) {
+            :
+            :
+            #x = 1 ;
+            return
+        }
+        :
+        #j ( ) ;
+        return
+    }
+    void #h ( ) {
+        :
+        :
+        nop ;
+        return
+    }
+    :
+    #g ( ) ;
+    #h ( ) ;
+    return
+}
+:
+#f ( ) ;

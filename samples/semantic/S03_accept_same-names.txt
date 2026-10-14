@@ -1,0 +1,20 @@
+#f :
+num #f ( #a ) {
+    :
+    num #g ( #a ) {
+        :
+        :
+        return ( #a )
+    }
+    :
+    print ( #a ) ;
+    return ( #g ( #a ) )
+}
+num #g ( #b ) {
+    :
+    :
+    return ( #b )
+}
+:
+#f = #f ( 1 ) ;
+#f = #g ( #f ) ;

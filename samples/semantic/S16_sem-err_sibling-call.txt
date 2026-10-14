@@ -1,0 +1,14 @@
+:
+void #f ( ) {
+    :
+    :
+    #g ( ) ;
+    return
+}
+void #g ( ) {
+    :
+    :
+    return
+}
+:
+#f ( ) ;
