@@ -8,6 +8,9 @@ import lexer.Lexer;
 import lexer.LexerException;
 import lexer.Token;
 import parser.Parser;
+import semantic.ScopeAnalyzer;
+import semantic.SemanticError;
+import semantic.SymbolTable;
 import tree.Node;
 import tree.TreeRewriter;
 import tree.TreeWriter;
@@ -17,13 +20,16 @@ public class Main {
     public static void main(String[] args) {
         Path input = Path.of(args.length > 0 ? args[0] : "SPL.txt");
         Path output = Path.of("tree.xml");
+        Path symbols = Path.of("symbol-table.txt");
 
-        //remove the previous run's tree first, so an error never leaves an old tree behind
-        try {
-            Files.deleteIfExists(output);
-        } catch (IOException e) {
-            System.out.println("Could not remove the old " + output.toAbsolutePath() + ": " + e.getMessage());
-            System.exit(1);
+        //remove the previous run's outputs first, so an error never leaves an old one behind
+        for (Path old : List.of(output, symbols)) {
+            try {
+                Files.deleteIfExists(old);
+            } catch (IOException e) {
+                System.out.println("Could not remove the old " + old.toAbsolutePath() + ": " + e.getMessage());
+                System.exit(1);
+            }
         }
 
         String source;
@@ -43,11 +49,14 @@ public class Main {
         try {
             List<Token> tokens = new Lexer().tokenize(source);
             Node root = TreeRewriter.rewrite(new Parser().recognize(tokens));
+            SymbolTable table = ScopeAnalyzer.analyze(root);
             new TreeWriter().writeXML(root, output);
-            System.out.println("No syntax errors. The syntax tree was written to " + output.toAbsolutePath());
-        } catch (LexerException | Parser.SyntaxError e) {
+            table.write(symbols);
+            System.out.println("No syntax or scope errors. The syntax tree was written to " + output.toAbsolutePath()
+                    + "\nand the symbol table to " + symbols.toAbsolutePath());
+        } catch (LexerException | Parser.SyntaxError | SemanticError e) {
             System.out.println(e.getMessage());
-            System.out.println("No tree.xml was written.");
+            System.out.println("No tree.xml or symbol-table.txt was written.");
             System.exit(1);
         } catch (IOException e) {
             System.out.println("Could not write " + output.toAbsolutePath() + ": " + e.getMessage());

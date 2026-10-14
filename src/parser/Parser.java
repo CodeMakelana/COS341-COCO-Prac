@@ -61,7 +61,7 @@ public class Parser {
                 if (expected == TokenType.EOF) {
                     continue;
                 }
-                Node leaf = new Node(nextId++, actual.lexeme(), parent);
+                Node leaf = new Node(nextId++, actual.lexeme(), parent, actual.line());
                 if(parent != null){
                     parent.addChild(leaf);
                 }
