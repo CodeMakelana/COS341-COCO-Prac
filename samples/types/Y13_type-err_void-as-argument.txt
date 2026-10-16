@@ -1,0 +1,13 @@
+:
+void #p ( ) {
+    :
+    :
+    return
+}
+void #q ( #x ) {
+    :
+    :
+    return
+}
+:
+#q ( #p ( ) ) ;

@@ -1,0 +1,18 @@
+#r :
+num #inc ( #x ) {
+    :
+    :
+    return ( add ( #x 1 ) )
+}
+num #twice ( #x #y ) {
+    :
+    num #half ( #z ) {
+        :
+        :
+        return ( #z )
+    }
+    :
+    return ( #half ( add ( #x #y ) ) )
+}
+:
+#r = #twice ( #inc ( 1 ) #inc ( #inc ( 2 ) ) ) ;

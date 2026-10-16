@@ -1,0 +1,12 @@
+#a :
+void #p ( ) {
+    :
+    :
+    return
+}
+:
+if eq ( #a #p ( ) ) then {
+    nop ;
+} else {
+    nop ;
+} ;

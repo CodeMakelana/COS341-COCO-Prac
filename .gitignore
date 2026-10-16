@@ -8,3 +8,5 @@ fuzz-failures/
 /SPL-bad.txt
 spec/
 Test cases without newline/
+tree.xml
+symbol-table.txt

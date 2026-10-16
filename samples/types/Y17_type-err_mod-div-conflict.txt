@@ -1,0 +1,8 @@
+#a :
+num #f ( #x ) {
+    :
+    :
+    return ( mod ( #x 2 ) )
+}
+:
+#a = div ( #f ( 9 ) 2 ) ;

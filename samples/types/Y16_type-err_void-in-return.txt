@@ -1,0 +1,13 @@
+#a :
+num #f ( ) {
+    :
+    void #p ( ) {
+        :
+        :
+        return
+    }
+    :
+    return ( #p ( ) )
+}
+:
+#a = #f ( ) ;

@@ -1,0 +1,14 @@
+#a :
+void #show ( #x ) {
+    :
+    :
+    print ( #x ) ;
+    return
+}
+:
+#a = 5 ;
+#show ( #a ) ;
+while lesser ( #a 10 ) do {
+    #a = add ( #a 1 ) ;
+    #show ( #a ) ;
+} ;

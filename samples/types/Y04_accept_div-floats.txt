@@ -1,0 +1,6 @@
+#a :
+:
+#a = div ( 7.5 2 ) ;
+do {
+    #a = div ( #a 0.5 ) ;
+} until or ( larger ( #a 100 ) not ( eq ( #a #a ) ) ) ;

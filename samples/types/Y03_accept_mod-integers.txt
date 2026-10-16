@@ -1,0 +1,5 @@
+#a #b :
+:
+#a = mod ( 17 5 ) ;
+#b = neg ( sub ( #a -3 ) ) ;
+print ( #b ) ;
