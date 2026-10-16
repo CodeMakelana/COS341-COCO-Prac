@@ -21,6 +21,7 @@ public final class SymbolTable {
 
     private final Map<Integer, Symbol> byNode = new TreeMap<>();
     private final Map<String, Type> typeByNewName = new HashMap<>();
+    private NumberType numberType = NumberType.INT;
 
     void record(int nodeId, Symbol symbol) {
         byNode.put(nodeId, symbol);
@@ -33,6 +34,15 @@ public final class SymbolTable {
 
     void setType(String newName, Type type) {
         typeByNewName.put(newName, type);
+    }
+
+    /** int or float for the whole program, as decided by TypeChecker (int until it has run) */
+    public NumberType numberType() {
+        return numberType;
+    }
+
+    void setNumberType(NumberType numberType) {
+        this.numberType = numberType;
     }
 
     /** the symbol the name node with this id refers to, or null if it is not a name node */

@@ -53,6 +53,9 @@ public final class TypeChecker {
         List<Node> nums = new ArrayList<>();
         collect(root, mods, divs, nums);
         if (mods.isEmpty()) {
+            //no mod: whole numbers suffice unless div or a decimal NUM needs reals
+            boolean real = !divs.isEmpty() || nums.stream().anyMatch(n -> n.getLabel().contains("."));
+            table.setNumberType(real ? NumberType.FLOAT : NumberType.INT);
             return;
         }
         if (!divs.isEmpty()) {
@@ -69,6 +72,7 @@ public final class TypeChecker {
                         "write it as a whole number, or do not use mod in this program.");
             }
         }
+        table.setNumberType(NumberType.INT);
     }
 
     private static void collect(Node n, List<Node> mods, List<Node> divs, List<Node> nums) {
