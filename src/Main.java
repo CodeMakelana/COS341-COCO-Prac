@@ -11,6 +11,8 @@ import parser.Parser;
 import semantic.ScopeAnalyzer;
 import semantic.SemanticError;
 import semantic.SymbolTable;
+import semantic.TypeChecker;
+import semantic.TypeError;
 import tree.Node;
 import tree.TreeRewriter;
 import tree.TreeWriter;
@@ -50,11 +52,12 @@ public class Main {
             List<Token> tokens = new Lexer().tokenize(source);
             Node root = TreeRewriter.rewrite(new Parser().recognize(tokens));
             SymbolTable table = ScopeAnalyzer.analyze(root);
+            TypeChecker.check(root, table);
             new TreeWriter().writeXML(root, output);
             table.write(symbols);
-            System.out.println("No syntax or scope errors. The syntax tree was written to " + output.toAbsolutePath()
+            System.out.println("No syntax, scope or type errors. The syntax tree was written to " + output.toAbsolutePath()
                     + "\nand the symbol table to " + symbols.toAbsolutePath());
-        } catch (LexerException | Parser.SyntaxError | SemanticError e) {
+        } catch (LexerException | Parser.SyntaxError | SemanticError | TypeError e) {
             System.out.println(e.getMessage());
             System.out.println("No tree.xml or symbol-table.txt was written.");
             System.exit(1);
