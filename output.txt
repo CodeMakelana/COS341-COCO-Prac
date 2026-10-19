@@ -1,0 +1,44 @@
+int t1;
+t1 = 3;
+v1 = t1;
+int t2;
+t2 = 0;
+v2 = t2;
+std::cout << "start";
+/* if */
+int t3;
+int t4;
+t3 = v1;
+t4 = 1;
+if ( t3 <= t4 ) goto L4;
+int t5;
+int t6;
+t5 = v2;
+t6 = 1;
+if ( t5 != t6 ) goto L1;
+L4: ; /* skip */
+L2: ; /* else */
+/* nop */
+goto L3;
+L1: ; /* then */
+std::cout << "then";
+L3: ; /* continue */
+L5: ; /* while */
+int t7;
+int t8;
+t7 = v2;
+t8 = v1;
+if ( t7 >= t8 ) goto L6;
+/* do */
+int t9;
+int t10;
+int t11;
+t10 = v2;
+t11 = 1;
+t9 = t10 + t11;
+v2 = t9;
+goto L5;
+L6: ; /* exit */
+int t12;
+t12 = v2;
+std::cout << t12;

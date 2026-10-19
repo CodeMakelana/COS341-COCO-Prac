@@ -16,6 +16,7 @@ import semantic.TypeError;
 import tree.Node;
 import tree.TreeRewriter;
 import tree.TreeWriter;
+import codegen.CodeGenerator;
 
 public class Main {
 
@@ -23,9 +24,10 @@ public class Main {
         Path input = Path.of(args.length > 0 ? args[0] : "SPL.txt");
         Path output = Path.of("tree.xml");
         Path symbols = Path.of("symbol-table.txt");
+        Path code=Path.of("output.txt");
 
         //remove the previous run's outputs first, so an error never leaves an old one behind
-        for (Path old : List.of(output, symbols)) {
+        for (Path old : List.of(output, symbols,code)) {
             try {
                 Files.deleteIfExists(old);
             } catch (IOException e) {
@@ -53,11 +55,16 @@ public class Main {
             Node root = TreeRewriter.rewrite(new Parser().recognize(tokens));
             SymbolTable table = ScopeAnalyzer.analyze(root);
             TypeChecker.check(root, table);
+
             new TreeWriter().writeXML(root, output);
             table.write(symbols);
+
+            String target=CodeGenerator.generate(root, table);
+            Files.writeString(code, target);
+            
             System.out.println("No syntax, scope or type errors. The syntax tree was written to " + output.toAbsolutePath()
                     + "\nand the symbol table to " + symbols.toAbsolutePath());
-        } catch (LexerException | Parser.SyntaxError | SemanticError | TypeError e) {
+        } catch (LexerException | Parser.SyntaxError | SemanticError | TypeError | CodeGenerator.NotImplementedYet e) {
             System.out.println(e.getMessage());
             System.out.println("No tree.xml or symbol-table.txt was written.");
             System.exit(1);

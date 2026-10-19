@@ -1,0 +1,14 @@
+#x #y :
+:
+#x = 3 ;
+#y = 0 ;
+print "start" ;
+if and ( larger ( #x 1 ) not ( eq ( #y 1 ) ) ) then {
+    print "then" ;
+} else {
+    nop ;
+} ;
+while lesser ( #y #x ) do {
+    #y = add ( #y 1 ) ;
+} ;
+print ( #y ) ;

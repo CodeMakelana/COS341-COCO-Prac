@@ -15,7 +15,7 @@ TEST_CP := "out$(SEP)out-test"
 .PHONY: build run test semtest test-build gen mutate fuzz jar exe clean
 
 build:
-	javac --release 17 -d out src/lexer/*.java src/parser/*.java src/tree/*.java src/semantic/*.java src/Main.java
+	javac --release 17 -d out src/lexer/*.java src/parser/*.java src/tree/*.java src/semantic/*.java src/codegen/*.java src/Main.java
 
 run: build
 	java -cp out Main $(FILE)
