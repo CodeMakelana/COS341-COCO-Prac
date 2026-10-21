@@ -1,0 +1,11 @@
+#x :
+num #avg ( #a #b ) {
+    :
+    :
+    return ( div ( add ( #a #b ) 2 ) )
+}
+:
+#x = #avg ( 3 4 ) ;
+print ( #x ) ;
+print "," ;
+print ( #avg ( #x 0.5 ) ) ;

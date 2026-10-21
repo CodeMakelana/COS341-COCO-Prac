@@ -1,0 +1,13 @@
+#r :
+num #pick ( #a #b ) {
+    :
+    :
+    return ( sub ( #a #b ) )
+}
+:
+#r = #pick ( 10 3 ) ;
+print ( #r ) ; print "," ;
+#r = #pick ( 20 ) ;
+print ( #r ) ; print "," ;
+#r = #pick ( 1 2 99 ) ;
+print ( #r ) ;

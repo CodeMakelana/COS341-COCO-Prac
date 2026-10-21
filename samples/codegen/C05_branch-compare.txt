@@ -1,0 +1,15 @@
+#a #b :
+:
+#a = 3 ;
+#b = 5 ;
+if eq ( #a 3 ) then { print "1t" ; } else { print "1e" ; } ;
+if eq ( #a #b ) then { print "2t" ; } else { print "2e" ; } ;
+if larger ( #b #a ) then { print "3t" ; } else { print "3e" ; } ;
+if larger ( #a #a ) then { print "4t" ; } else { print "4e" ; } ;
+if lesser ( #a #b ) then { print "5t" ; } else { print "5e" ; } ;
+if lesser ( #b #a ) then { print "6t" ; } else { print "6e" ; } ;
+if eq ( #a 3 ) then { } else { print "7e" ; } ;
+if eq ( #a 4 ) then { print "8t" ; } else { } ;
+if larger ( #b 0 ) then {
+    if lesser ( #a 0 ) then { print "9a" ; } else { print "9b" ; } ;
+} else { print "9c" ; } ;

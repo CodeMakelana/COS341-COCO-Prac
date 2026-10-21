@@ -1,0 +1,23 @@
+#count :
+void #bump ( #by ) {
+    :
+    :
+    #count = add ( #count #by ) ;
+    return
+}
+void #say ( #v #w ) {
+    :
+    :
+    print ( #v ) ;
+    print "-" ;
+    print ( #w ) ;
+    print "," ;
+    return
+}
+:
+#count = 0 ;
+#bump ( 5 ) ;
+#bump ( #count ) ;
+#say ( #count 7 ) ;
+#bump ( neg ( 1 ) ) ;
+#say ( #count add ( #count 1 ) ) ;

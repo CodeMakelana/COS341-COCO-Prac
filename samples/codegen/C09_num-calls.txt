@@ -1,0 +1,19 @@
+#a :
+num #sq ( #x ) {
+    :
+    :
+    return ( mul ( #x #x ) )
+}
+num #sum ( #x #y ) {
+    :
+    :
+    return ( add ( #x #y ) )
+}
+:
+#a = #sq ( 3 ) ;
+print ( #a ) ; print "," ;
+print ( #sq ( #a ) ) ; print "," ;
+print ( #sum ( #sq ( 2 ) #sq ( 3 ) ) ) ; print "," ;
+print ( #sq ( #sq ( 2 ) ) ) ; print "," ;
+print ( #sum ( #a #sum ( 1 #a ) ) ) ; print "," ;
+if larger ( #sq ( 4 ) #sum ( 10 5 ) ) then { print "yes" ; } else { print "no" ; } ;

@@ -1,0 +1,21 @@
+#i #t :
+num #tri ( #n ) {
+    #s #k :
+    :
+    #s = 0 ;
+    #k = 1 ;
+    while not ( larger ( #k #n ) ) do {
+        #s = add ( #s #k ) ;
+        #k = add ( #k 1 ) ;
+    } ;
+    return ( #s )
+}
+:
+#i = 1 ;
+do {
+    #t = #tri ( #i ) ;
+    print ( #t ) ;
+    print "," ;
+    #i = add ( #i 1 ) ;
+} until or ( larger ( #i 4 ) eq ( #tri ( #i ) 6 ) ) ;
+print "end" ;
