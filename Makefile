@@ -53,9 +53,11 @@ fuzz: test-build
 
 # ---- the executable the tutors run ----
 
-jar: build
-	mkdir -p dist/jar
-	jar --create --file dist/jar/spl-frontend.jar --main-class Main -C out .
+# compiled into a fresh out-jar/, so no class file left over from an older build ends up in the jar
+jar:
+	rm -rf out-jar && mkdir -p dist/jar
+	javac --release 17 -d out-jar src/lexer/*.java src/parser/*.java src/tree/*.java src/semantic/*.java src/codegen/*.java src/Main.java
+	jar --create --file dist/jar/spl-frontend.jar --main-class Main -C out-jar .
 	cp packaging/run.bat packaging/run.sh dist/jar/
 
 exe: jar
@@ -66,4 +68,4 @@ exe: jar
 		--main-class Main --arguments SPL.txt --add-modules java.base $(WIN_OPTS) --dest dist
 
 clean:
-	rm -rf out out-test out-pkg dist
+	rm -rf out out-test out-jar out-pkg dist
