@@ -35,7 +35,7 @@ Failing programs are saved in `fuzz-failures/`. For hand-made flaws, run `make g
 | `make jar` | `dist/jar/`: `spl-frontend.jar` + `run.bat` / `run.sh`. Runs on any OS with Java 17+ |
 | `make exe` | `dist/SPLFrontend/SPLFrontend.exe` with its own Java inside. Windows only, no Java needed |
 
-Both read `SPL.txt` from the current folder when given no argument, and write `tree.xml` there.
+Both read `SPL.txt` from the current folder when given no argument, and write `tree.xml`, `symbol-table.txt` and the C++ code `output.cpp` there. Compile the C++ with `g++ output.cpp -o prog`, then run `./prog` (`prog.exe` on Windows).
 Upload the **whole** `dist/SPLFrontend` folder (zipped): the exe needs `app/` and `runtime/` next to it.
 
 ## Without make (e.g. PowerShell on Windows)
@@ -50,9 +50,11 @@ java -cp "out;out-test" spltest.Fuzz gen -o SPL.txt
 java -cp "out;out-test" spltest.Fuzz mutate -i SPL.txt -o SPL-bad.txt
 java -cp "out;out-test" spltest.Fuzz fuzz --count 2000 --seed 1
 
-# jar + launchers
+# jar + launchers (compiled into a fresh out-jar, so no stale class file from an older build gets in)
+if (Test-Path out-jar) { Remove-Item -Recurse -Force out-jar }
 New-Item -ItemType Directory -Force dist/jar, out-pkg
-jar --create --file dist/jar/spl-frontend.jar --main-class Main -C out .
+javac --release 17 -d out-jar src/lexer/*.java src/parser/*.java src/tree/*.java src/semantic/*.java src/codegen/*.java src/Main.java
+jar --create --file dist/jar/spl-frontend.jar --main-class Main -C out-jar .
 Copy-Item packaging/run.bat, packaging/run.sh dist/jar/
 
 # Windows exe (delete dist/SPLFrontend first if it exists)
