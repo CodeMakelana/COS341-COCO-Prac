@@ -10,3 +10,4 @@ spec/
 Test cases without newline/
 tree.xml
 symbol-table.txt
+output.cpp

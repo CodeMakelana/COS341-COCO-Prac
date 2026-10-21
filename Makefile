@@ -12,7 +12,7 @@ else
 endif
 TEST_CP := "out$(SEP)out-test"
 
-.PHONY: build run test semtest test-build gen mutate fuzz jar exe clean
+.PHONY: build run test semtest codegentest test-build gen mutate fuzz jar exe clean
 
 build:
 	javac --release 17 -d out src/lexer/*.java src/parser/*.java src/tree/*.java src/semantic/*.java src/codegen/*.java src/Main.java
@@ -31,6 +31,11 @@ test: build
 
 semtest: build
 	@fail=0; for f in samples/semantic/*.txt samples/types/*.txt; do 	    out=$$(java -cp out Main "$$f"); code=$$?; 	    case "$$f" in 	        *_accept*) [ $$code -eq 0 ] && ok=1 || ok=0 ;; 	        *_type-err*) [ $$code -ne 0 ] && echo "$$out" | grep -q "Type error\|float-integer-conflict" && ok=1 || ok=0 ;; 	        *) [ $$code -ne 0 ] && echo "$$out" | grep -q "Semantic error" && ok=1 || ok=0 ;; 	    esac; 	    if [ $$ok -eq 1 ]; then echo "PASS $$f"; else echo "FAIL $$f"; echo "$$out"; fail=1; fi; 	done; exit $$fail
+
+# ---- projects 3a + 3b: every samples/codegen program must compile with g++ and print its .out file (needs g++) ----
+
+codegentest: test-build
+	sh test/codegen/codegen-test.sh $(SEEDS)
 
 # ---- announcement #23 test tools (test/spltest, not part of the submission) ----
 

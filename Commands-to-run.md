@@ -6,6 +6,16 @@
 
 `make semtest` runs every file in `samples/semantic/`. Files with `_accept` in the name must pass; every other file must be rejected with a `Semantic error`. On success the program also writes `symbol-table.txt` next to `tree.xml`.
 
+## Testing code generation (projects 3a + 3b)
+
+`make codegentest` (or `sh test/codegen/codegen-test.sh` after `make test-build`) needs `java` and `g++`, so run it in WSL or Linux. For every program in `samples/codegen/` it checks that `output.cpp`
+
+- uses only commands of the target code (no `else`, no `!=` `<=` `>=`, no `&&` `||`, no C loops),
+- compiles with `g++ -std=c++98 -pedantic-errors`, so older and online compilers accept it too,
+- prints exactly the matching `.out` file.
+
+It then runs 20 random programs from `test/spltest/ConditionProgram.java` that check nested `not`/`and`/`or` in branches and all four loop kinds against the same conditions evaluated in Java (`SEEDS=100` for more). To add a case, put `Cnn_name.txt` and the exact output it must print in `Cnn_name.out` into `samples/codegen/`.
+
 ## Testing the front end (announcement #23)
 
 The test tools live in `test/spltest/` and are not part of the submitted executable.
@@ -32,7 +42,7 @@ Upload the **whole** `dist/SPLFrontend` folder (zipped): the exe needs `app/` an
 
 ```powershell
 # compile (Java 17 class files, so older Java installs can run them)
-javac --release 17 -d out src/lexer/*.java src/parser/*.java src/tree/*.java src/semantic/*.java src/Main.java
+javac --release 17 -d out src/lexer/*.java src/parser/*.java src/tree/*.java src/semantic/*.java src/codegen/*.java src/Main.java
 javac --release 17 -cp out -d out-test test/spltest/*.java
 
 # test tools  (on Linux/macOS the classpath separator is ':' instead of ';')

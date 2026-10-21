@@ -1,33 +1,58 @@
 package codegen;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
+import semantic.Symbol;
 import semantic.SymbolTable;
 import tree.Node;
 
-/** project 3a: generates the target code for the main ALGO, "in the spirit of" Chapter 6 */
+/**
+ * projects 3a + 3b: generates executable C++ "in the spirit of" Chapter 6,
+ * with function calls translated by inlining (lecture L14, spec 3b).
+ *
+ * every call is inlined by translating the callee's body AGAIN at the call site,
+ * so each copy gets fresh labels and temps from the global counters (no duplicate
+ * labels when a function is called twice), and calls inside that body are inlined
+ * by the same recursion. this terminates because 2a forbids recursive calls.
+ */
 public final class CodeGenerator {
-
-    /** thrown for function calls: they belong to part 3b */
-    public static final class NotImplementedYet extends RuntimeException {
-        public NotImplementedYet(String m) { super(m); }
-    }
 
     private final String typ;                 // "int" or "float", decided by the type checker
     private final SymbolTable table;
-    private final StringBuilder out = new StringBuilder();
+    private final Map<Integer, Node> nodesById = new HashMap<>();
+    private final Map<String, String> returnVars = new HashMap<>(); // function new name -> r = f ++ n
+    private StringBuilder out = new StringBuilder();
     private int nextTemp = 1;
     private int nextLabel = 1;
+    private int nextParam = 1;
+    private int nextReturn = 1;
 
     private CodeGenerator(SymbolTable table) {
         this.table = table;
         this.typ = table.numberType().cType();
     }
 
-    /** P = [V_DECL, :, F_DECL, :, ALGO]; 3a only translates the ALGO of the main P */
+    // SPL_PROG -> P $ ;  P = [V_DECL, :, F_DECL, :, ALGO]
     public static String generate(Node splProg, SymbolTable table) {
         CodeGenerator g = new CodeGenerator(table);
-        g.algo(splProg.getChildren().get(0).getChildren().get(4));
+        g.index(splProg);
+        Node p = splProg.getChildren().get(0);
+
+        g.line("/* begin of the non-executable code-mine for later inlining */");
+        g.out.append(asLineComments(g.capture(() -> g.fDecl(p.getChildren().get(2)))));
+        g.line("/* end of the non-executable code-mine */");
+        g.line("/* begin of executable C code */");
+        g.line("#include <iostream>");
+        g.line("int main()");
+        g.line("{");
+        g.declarations(p.getChildren().get(0));
+        g.algo(p.getChildren().get(4));
+        g.line("return 0; } /* end of executable C */");
         return g.out.toString();
     }
 
@@ -35,11 +60,61 @@ public final class CodeGenerator {
 
     private void line(String s) { out.append(s).append('\n'); }
 
+    /** runs a translation into a separate buffer and returns its text */
+    private String capture(Runnable translation) {
+        StringBuilder saved = out;
+        out = new StringBuilder();
+        translation.run();
+        String text = out.toString();
+        out = saved;
+        return text;
+    }
+
+    /**
+     * C comments do not nest, and the code mine contains comments of its own
+     * (e.g. if-labels), so every line of the mine becomes a // comment instead
+     */
+    private static String asLineComments(String code) {
+        StringBuilder sb = new StringBuilder();
+        for (String l : code.split("\n")) {
+            sb.append("// ").append(l).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private void index(Node n) {
+        nodesById.put(n.getId(), n);
+        for (Node c : n.getChildren()) {
+            index(c);
+        }
+    }
+
     /** new temp. Prefix t, because ScopeAnalyzer already uses v<n> for user names */
     private String temp() {
         String t = "t" + nextTemp++;
         line(typ + " " + t + ";");
         return t;
+    }
+
+    /** new variable that captures the value of one call argument (spec 3b: pN) */
+    private String paramTemp() {
+        String p = "p" + nextParam++;
+        line(typ + " " + p + ";");
+        return p;
+    }
+
+    /** r = f ++ n: the variable a num function's result is left in, one per function */
+    private String returnVar(String function) {
+        return returnVars.computeIfAbsent(function, f -> f + "r" + nextReturn++);
+    }
+
+    /** the name leaves of a V_DECL, in order */
+    private static List<Node> names(Node vDecl) {
+        List<Node> names = new ArrayList<>();
+        for (Node v = vDecl; !v.isLeaf(); v = v.getChildren().get(1)) {
+            names.add(v.getChildren().get(0));
+        }
+        return names;
     }
 
     private String newLabel() { return "L" + nextLabel++; }
@@ -61,6 +136,7 @@ public final class CodeGenerator {
             instr(a.getChildren().get(0));
             a = a.getChildren().get(2);
         }
+        line("/* end */");
     }
 
     private void instr(Node instr) {
@@ -73,15 +149,107 @@ public final class CodeGenerator {
             case "ASSIGN": assign(first); break;
             case "BRANCH": branch(first); break;
             case "LOOP": loop(first); break;
-            case "CALL": throw callNotYet(first);
+            case "CALL": inline(first, null); break; // 2b: an INSTR call is always a void procedure
             default: throw new IllegalStateException("unexpected INSTR child " + first.getLabel());
         }
     }
 
-    private NotImplementedYet callNotYet(Node call) {
+    // ---------- 3b: declarations, code mine, inlining ----------
+
+    /**
+     * the main V_DECL (spec: typ v ;), then every other variable and parameter of the
+     * program, and the return variable of every num function. 2a gave each entity a
+     * program-wide unique new name, so declaring each one once at the top of main is
+     * enough, however often its function gets inlined
+     */
+    private void declarations(Node mainVDecl) {
+        Set<String> declared = new LinkedHashSet<>();
+        for (Node name : names(mainVDecl)) {
+            declared.add(renamed(name));
+        }
+        for (Symbol s : table.entries().values()) {
+            if (s.kind() == Symbol.Kind.FUNCTION) {
+                Node fType = nodesById.get(s.declNodeId()).getParent();
+                if (fType.getChildren().get(0).getLabel().equals("num")) {
+                    declared.add(returnVar(s.newName()));
+                }
+            } else {
+                declared.add(s.newName());
+            }
+        }
+        for (String v : declared) {
+            line(typ + " " + v + " ;");
+        }
+    }
+
+    // F_DECL -> epsilon | F_TYPE F_DECL   (code mine only: never executed)
+    private void fDecl(Node fDecl) {
+        for (Node f = fDecl; !f.isLeaf(); f = f.getChildren().get(1)) {
+            fType(f.getChildren().get(0));
+        }
+    }
+
+    // F_TYPE -> void NAME ( V_DECL ) { P return } | num NAME ( V_DECL ) { P return ( TERM ) }
+    private void fType(Node fType) {
+        List<Node> k = fType.getChildren();
+        String f = renamed(k.get(1));
+        boolean isNum = k.get(0).getLabel().equals("num");
+        String what = isNum ? "Function " : "void-procedure ";
+        line("begin of code-mine for " + what + f);
+        line("Parameters for inlining:");
+        for (Node param : names(k.get(3))) {
+            line(typ + " " + renamed(param) + " ;");
+        }
+        line("Body of the procedure:");
+        Node body = k.get(6);
+        for (Node local : names(body.getChildren().get(0))) {
+            line(typ + " " + renamed(local) + " ;");
+        }
+        fDecl(body.getChildren().get(2)); // nested functions get their own code mine
+        algo(body.getChildren().get(4));  // calls to them are inlined here already
+        if (isNum) {
+            String r = returnVar(f);
+            term(k.get(9), r);
+            line("end of code-mine for " + what + f);
+            line("The result is found in the return value " + r);
+        } else {
+            line("end of code-mine for " + what + f);
+        }
+    }
+
+    /**
+     * CALL -> NAME ( INPUT ), translated by inlining (lecture L14):
+     * capture each argument in a new pN, hand pN to the callee's parameter,
+     * translate a fresh copy of the callee's body, and for a num function
+     * copy its return value r into res (res is null for a void call)
+     */
+    private void inline(Node call, String res) {
         Node name = call.getChildren().get(0);
-        return new NotImplementedYet("The function call to " + name.getLabel() + " (line " + name.getLine()
-                + ") cannot be translated yet: function calls belong to part 3b.");
+        String f = renamed(name);
+        Node fType = nodesById.get(table.get(name.getId()).declNodeId()).getParent();
+        List<Node> k = fType.getChildren();
+
+        line("/* inline " + f + " */");
+        List<String> captured = new ArrayList<>();
+        for (Node in = call.getChildren().get(2); !in.isLeaf(); in = in.getChildren().get(1)) {
+            String p = paramTemp();
+            term(in.getChildren().get(0), p);
+            captured.add(p);
+        }
+        //2b does not check argument counts, so only the pairs that exist are handed over
+        List<Node> params = names(k.get(3));
+        for (int i = 0; i < Math.min(captured.size(), params.size()); i++) {
+            line(renamed(params.get(i)) + " = " + captured.get(i) + ";");
+        }
+        algo(k.get(6).getChildren().get(4));
+        if (k.get(0).getLabel().equals("num")) {
+            String r = returnVar(f);
+            term(k.get(9), r);
+            if (res != null) {
+                line(res + " = " + r + ";");
+            }
+        }
+        line("/* end of inline " + f + " */");
     }
 
     // OUTP -> STRING | ( TERM )
@@ -112,7 +280,7 @@ public final class CodeGenerator {
         if (k.size() == 1) {
             String l = first.getLabel();
             if (l.equals("CALL")) {
-                throw callNotYet(first);
+                inline(first, res);              // 2b: a TERM call is always a num function
             } else if (l.startsWith("#")) {
                 line(res + " = " + renamed(first) + ";");
             } else {
@@ -181,12 +349,20 @@ public final class CodeGenerator {
                 term(k.get(3), y);
                 String rel;
                 switch (op) {
-                    case "eq": rel = whenTrue ? "==" : "!="; break;
-                    case "larger": rel = whenTrue ? ">" : "<="; break;
-                    case "lesser": rel = whenTrue ? "<" : ">="; break;
+                    case "eq": rel = "=="; break;
+                    case "larger": rel = ">"; break;
+                    case "lesser": rel = "<"; break;
                     default: throw new IllegalStateException("unexpected BOOL operator " + op);
                 }
-                line("if ( " + x + " " + rel + " " + y + " ) goto " + label + ";");
+                if (whenTrue) {
+                    line("if ( " + x + " " + rel + " " + y + " ) goto " + label + ";");
+                } else {
+                    // the target grammar only has == > <, so "jump when false" hops over a goto
+                    String skip = newLabel();
+                    line("if ( " + x + " " + rel + " " + y + " ) goto " + skip + ";");
+                    line("goto " + label + ";");
+                    placeLabel(skip, "skip");
+                }
             }
         }
     }
