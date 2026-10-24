@@ -25,7 +25,7 @@ test: build
 	java -cp out Main samples/valid-basic.txt >> lexer-test-output.txt
 	@echo "" >> lexer-test-output.txt
 	@echo "=== invalid-bad-token.txt ===" >> lexer-test-output.txt
-	java -cp out Main samples/invalid-bad-token.txt >> lexer-test-output.txt
+	-java -cp out Main samples/invalid-bad-token.txt >> lexer-test-output.txt # meant to fail (exit 1); the leading - stops make reporting that as an error
 
 # ---- projects 2a + 2b: *_accept* must pass, *_type-err* must get a type error, every other file a semantic error ----
 
@@ -57,14 +57,14 @@ fuzz: test-build
 jar:
 	rm -rf out-jar && mkdir -p dist/jar
 	javac --release 17 -d out-jar src/lexer/*.java src/parser/*.java src/tree/*.java src/semantic/*.java src/codegen/*.java src/Main.java
-	jar --create --file dist/jar/spl-frontend.jar --main-class Main -C out-jar .
+	jar --create --file dist/jar/group12.jar --main-class Main -C out-jar .
 	cp packaging/run.bat packaging/run.sh dist/jar/
 
 exe: jar
 	rm -rf out-pkg dist/SPLFrontend
 	mkdir -p out-pkg
-	cp dist/jar/spl-frontend.jar out-pkg/
-	jpackage --type app-image --name SPLFrontend --input out-pkg --main-jar spl-frontend.jar \
+	cp dist/jar/group12.jar out-pkg/
+	jpackage --type app-image --name SPLFrontend --input out-pkg --main-jar group12.jar \
 		--main-class Main --arguments SPL.txt --add-modules java.base $(WIN_OPTS) --dest dist
 
 clean:

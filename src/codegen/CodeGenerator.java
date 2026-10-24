@@ -52,6 +52,7 @@ public final class CodeGenerator {
         g.line("{");
         g.declarations(p.getChildren().get(0));
         g.algo(p.getChildren().get(4));
+        g.line("std::cout << \"\\n\";"); //ends the output with a newline, so the shell prompt starts on its own line
         g.line("return 0; } /* end of executable C */");
         return g.out.toString();
     }
