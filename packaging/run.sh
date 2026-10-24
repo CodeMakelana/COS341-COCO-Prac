@@ -4,4 +4,4 @@
 if [ $# -eq 0 ]; then
     set -- SPL.txt
 fi
-exec java -jar "$(dirname "$0")/spl-frontend.jar" "$@"
+exec java -jar "$(dirname "$0")/group12.jar" "$@"
