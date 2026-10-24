@@ -1,0 +1,27 @@
+#a #x #y #z :
+num #collatz ( #n ) {
+    #steps #h :
+    :
+    #steps = 0 ;
+    while larger ( #n 1 ) do {
+        if eq ( mod ( #n 2 ) 0 ) then {
+            #h = 0 ;
+            while lesser ( mul ( #h 2 ) #n ) do {
+                #h = add ( #h 1 ) ;
+            } ;
+            #n = #h ;
+        } else {
+            #n = add ( mul ( 3 #n ) 1 ) ;
+        } ;
+        #steps = add ( #steps 1 ) ;
+    } ;
+    return ( #steps )
+}
+:
+#a = 13 ;
+#x = #collatz ( #a ) ;
+#y = add ( #x 1 ) ;
+#z = #collatz ( #y ) ;
+print ( #x ) ;
+print "," ;
+print ( #z ) ;

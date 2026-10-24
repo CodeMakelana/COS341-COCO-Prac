@@ -1,0 +1,7 @@
+#x #y :
+:
+#x = div ( 7 2 ) ;
+#y = mul ( #x 0.5 ) ;
+print ( #x ) ; print "," ; print ( #y ) ; print "," ;
+print ( div ( add ( #y 0.25 ) 2 ) ) ; print "," ;
+print ( sub ( 1 2.5 ) ) ;
