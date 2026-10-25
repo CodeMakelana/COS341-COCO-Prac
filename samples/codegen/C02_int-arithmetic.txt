@@ -1,0 +1,8 @@
+#a #b #c :
+:
+#a = add ( 7 5 ) ;
+#b = sub ( #a 20 ) ;
+#c = mul ( #b neg ( 3 ) ) ;
+print ( #a ) ; print "," ; print ( #b ) ; print "," ; print ( #c ) ; print "," ;
+print ( mod ( 17 5 ) ) ; print "," ;
+print ( neg ( sub ( mod ( #a 5 ) -4 ) ) ) ;

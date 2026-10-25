@@ -1,0 +1,38 @@
+#r #c :
+num #f ( #a #b ) {
+    #s :
+    num #g ( #k ) {
+        #i #acc :
+        :
+        #i = 0 ;
+        #acc = 0 ;
+        do {
+            #acc = add ( #acc #k ) ;
+            #i = add ( #i 1 ) ;
+        } until eq ( #i 3 ) ;
+        return ( #acc )
+    }
+    :
+    #s = add ( #g ( #a ) #g ( #b ) ) ;
+    return ( #s )
+}
+void #show ( #v ) {
+    :
+    :
+    print "v:" ;
+    print ( #v ) ;
+    #c = add ( #c 1 ) ;
+    return
+}
+:
+#c = 0 ;
+#r = #f ( 2 5 ) ;
+#show ( #r ) ;
+#show ( #f ( 1 1 ) ) ;
+if larger ( #f ( 1 0 ) 2 ) then {
+    #show ( 100 ) ;
+} else {
+    #show ( 200 ) ;
+} ;
+print "c:" ;
+print ( #c ) ;

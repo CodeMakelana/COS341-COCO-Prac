@@ -1,0 +1,8 @@
+#a :
+:
+print "hello" ;
+print ( 5 ) ;
+print "," ;
+print ( -3 ) ;
+print "," ;
+print ( 0 ) ;

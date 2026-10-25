@@ -1,0 +1,26 @@
+#i :
+:
+print ".w:" ;
+#i = 0 ;
+while lesser ( #i 3 ) do { print "w" ; #i = add ( #i 1 ) ; } ;
+print ".u:" ;
+#i = 0 ;
+until eq ( #i 3 ) do { print "u" ; #i = add ( #i 1 ) ; } ;
+print ".d:" ;
+#i = 5 ;
+do { print "d" ; #i = add ( #i 1 ) ; } while lesser ( #i 3 ) ;
+print ".e:" ;
+#i = 0 ;
+do { print "e" ; #i = add ( #i 1 ) ; } until eq ( #i 3 ) ;
+print ".n:" ;
+#i = 5 ;
+while lesser ( #i 3 ) do { print "x" ; } ;
+print ".a:" ;
+#i = 0 ;
+while and ( lesser ( #i 5 ) not ( eq ( #i 2 ) ) ) do { print ( #i ) ; #i = add ( #i 1 ) ; } ;
+print ".o:" ;
+#i = 0 ;
+until or ( eq ( #i 2 ) eq ( #i 9 ) ) do { print ( #i ) ; #i = add ( #i 1 ) ; } ;
+print ".z:" ;
+#i = 0 ;
+do { print ( #i ) ; #i = add ( #i 1 ) ; } while not ( eq ( #i 2 ) ) ;

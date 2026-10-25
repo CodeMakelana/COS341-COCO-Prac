@@ -1,83 +1,29 @@
 === valid-basic.txt ===
-[  0] NAME       #total
-[  1] NAME       #count
-[  2] COLON      :
-[  3] NUM_KW     num
-[  4] NAME       #calculate
-[  5] LPAREN     (
-[  6] NAME       #x
-[  7] RPAREN     )
-[  8] LBRACE     {
-[  9] NAME       #result
-[ 10] COLON      :
-[ 11] COLON      :
-[ 12] NAME       #result
-[ 13] ASSIGN     =
-[ 14] ADD        add
-[ 15] LPAREN     (
-[ 16] NAME       #x
-[ 17] NUM        10
-[ 18] RPAREN     )
-[ 19] SEMI       ;
-[ 20] PRINT      print
-[ 21] STRING     "the-result-is:"
-[ 22] SEMI       ;
-[ 23] IF         if
-[ 24] EQ         eq
-[ 25] LPAREN     (
-[ 26] NAME       #result
-[ 27] NUM        0
-[ 28] RPAREN     )
-[ 29] THEN       then
-[ 30] LBRACE     {
-[ 31] PRINT      print
-[ 32] STRING     "zero"
-[ 33] SEMI       ;
-[ 34] RBRACE     }
-[ 35] ELSE       else
-[ 36] LBRACE     {
-[ 37] NOP        nop
-[ 38] SEMI       ;
-[ 39] RBRACE     }
-[ 40] SEMI       ;
-[ 41] WHILE      while
-[ 42] LARGER     larger
-[ 43] LPAREN     (
-[ 44] NAME       #result
-[ 45] NUM        0
-[ 46] RPAREN     )
-[ 47] DO         do
-[ 48] LBRACE     {
-[ 49] NAME       #result
-[ 50] ASSIGN     =
-[ 51] SUB        sub
-[ 52] LPAREN     (
-[ 53] NAME       #result
-[ 54] NUM        1
-[ 55] RPAREN     )
-[ 56] SEMI       ;
-[ 57] RBRACE     }
-[ 58] SEMI       ;
-[ 59] RETURN     return
-[ 60] LPAREN     (
-[ 61] NAME       #result
-[ 62] RPAREN     )
-[ 63] RBRACE     }
-[ 64] COLON      :
-[ 65] NAME       #total
-[ 66] ASSIGN     =
-[ 67] NAME       #calculate
-[ 68] LPAREN     (
-[ 69] NUM        5
-[ 70] RPAREN     )
-[ 71] SEMI       ;
-[ 72] PRINT      print
-[ 73] LPAREN     (
-[ 74] NAME       #total
-[ 75] RPAREN     )
-[ 76] SEMI       ;
-[ 77] EOF        $
-Wrote a tree
+==============================================
+          STARTING SPL COMPILATION
+==============================================
+Source file: samples/valid-basic.txt
+[STAGE 1] Lexical Analysis Passed (77 tokens).
+[STAGE 2] Syntax Analysis Passed.
+[STAGE 3] Semantic Analysis & Scope Resolution Passed.
+[STAGE 4] Type Analysis Passed (int program).
+[STAGE 5] Code Generation Passed.
+==============================================
+          COMPILATION COMPLETED SUCCESSFULLY
+==============================================
+Syntax tree:  /mnt/c/School/3rd year/Final_Vault/COS341/07 Assessments/COS341-COCO-Prac/tree.xml
+Symbol table: /mnt/c/School/3rd year/Final_Vault/COS341/07 Assessments/COS341-COCO-Prac/symbol-table.txt
+C++ code:     /mnt/c/School/3rd year/Final_Vault/COS341/07 Assessments/COS341-COCO-Prac/output.cpp
 
 === invalid-bad-token.txt ===
-Syntax error: unrecognised token '007' at position 14. Expected a keyword, symbol, NUM, STRING, or USER-DEFINED-NAME (a '#' followed by digits/lowercase letters).
+==============================================
+          STARTING SPL COMPILATION
+==============================================
+Source file: samples/invalid-bad-token.txt
+[STAGE 1] Lexical Analysis Failed:
+Syntax error on line 3: unrecognised token '007'.
+  Expected a keyword, a symbol, a NUM, a STRING, or a USER-DEFINED-NAME.
+  Hint: numbers may not have leading zeros (007), a trailing zero after the decimal point (1.50), or '-0'. Examples: 0, 42, -7, 0.25, -13.5
+==============================================
+          COMPILATION FAILED  (no output files written)
+==============================================

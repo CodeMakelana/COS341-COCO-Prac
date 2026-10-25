@@ -1,0 +1,38 @@
+#i :
+:
+if not ( eq ( 1 2 ) ) then { print "1t" ; } else { print "1e" ; } ;
+if and ( eq ( 1 1 ) eq ( 2 3 ) ) then { print "2t" ; } else { print "2e" ; } ;
+if or ( eq ( 1 2 ) eq ( 2 2 ) ) then { print "3t" ; } else { print "3e" ; } ;
+if not ( and ( eq ( 1 1 ) eq ( 2 2 ) ) ) then { print "4t" ; } else { print "4e" ; } ;
+if and ( eq ( 1 1 ) eq ( 2 2 ) ) then { print "5t" ; } else { print "5e" ; } ;
+if or ( eq ( 1 2 ) eq ( 3 4 ) ) then { print "6t" ; } else { print "6e" ; } ;
+if not ( or ( eq ( 1 2 ) eq ( 3 4 ) ) ) then { print "7t" ; } else { print "7e" ; } ;
+if and ( or ( eq ( 1 2 ) eq ( 2 2 ) ) not ( eq ( 3 3 ) ) ) then { print "8t" ; } else { print "8e" ; } ;
+if or ( and ( eq ( 1 1 ) eq ( 1 2 ) ) lesser ( 1 2 ) ) then { print "9t" ; } else { print "9e" ; } ;
+if not ( not ( larger ( 2 1 ) ) ) then { print "10t" ; } else { print "10e" ; } ;
+if and ( not ( eq ( 1 2 ) ) not ( eq ( 2 3 ) ) ) then { print "11t" ; } else { print "11e" ; } ;
+if or ( not ( eq ( 1 1 ) ) not ( eq ( 2 2 ) ) ) then { print "12t" ; } else { print "12e" ; } ;
+print ".w:" ;
+#i = 0 ;
+while lesser ( #i 3 ) do { print "w" ; #i = add ( #i 1 ) ; } ;
+print ".u:" ;
+#i = 0 ;
+until eq ( #i 3 ) do { print "u" ; #i = add ( #i 1 ) ; } ;
+print ".d:" ;
+#i = 5 ;
+do { print "d" ; #i = add ( #i 1 ) ; } while lesser ( #i 3 ) ;
+print ".e:" ;
+#i = 0 ;
+do { print "e" ; #i = add ( #i 1 ) ; } until eq ( #i 3 ) ;
+print ".n:" ;
+#i = 5 ;
+while lesser ( #i 3 ) do { print "x" ; } ;
+print ".a:" ;
+#i = 0 ;
+while and ( lesser ( #i 5 ) not ( eq ( #i 2 ) ) ) do { print ( #i ) ; #i = add ( #i 1 ) ; } ;
+print ".o:" ;
+#i = 0 ;
+until or ( eq ( #i 2 ) eq ( #i 9 ) ) do { print ( #i ) ; #i = add ( #i 1 ) ; } ;
+print ".z:" ;
+#i = 0 ;
+do { print ( #i ) ; #i = add ( #i 1 ) ; } while not ( eq ( #i 2 ) ) ;

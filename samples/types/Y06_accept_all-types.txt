@@ -1,0 +1,22 @@
+#total #i :
+num #square ( #x ) {
+    #y :
+    :
+    #y = mul ( #x #x ) ;
+    return ( #y )
+}
+void #report ( #v ) {
+    :
+    :
+    print "value:" ;
+    print ( #v ) ;
+    return
+}
+:
+#total = 0 ;
+#i = 1 ;
+while lesser ( #i 4 ) do {
+    #total = add ( #total #square ( #i ) ) ;
+    #i = add ( #i 1 ) ;
+} ;
+#report ( #total ) ;
